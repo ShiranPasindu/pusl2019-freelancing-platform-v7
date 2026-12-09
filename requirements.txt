@@ -1,4 +1,5 @@
 Flask==3.0.3
+gunicorn==22.0.0
 # pyodbc is OPTIONAL. Install it only if you want to connect
 # to the real SQL Server database. Without it, the app uses
 # the built-in SQLite demo database (freelancing.db).
