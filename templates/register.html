@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Sign up | AI Freelancing Platform{% endblock %}
+{% block description %}Create a free account on the AI Freelancing Platform as a client or as an AI freelancer.{% endblock %}
+{% block content %}
+<h2>Sign up</h2>
+<p class="meta">Create an account as a client who posts projects, or as a freelancer who sends proposals.</p>
+<div class="auth-layout">
+  <div>
+    <form method="post" class="form auth-form">
+      <label>I am a
+        <select name="role" required>
+          <option value="Client">Client: I want to post projects</option>
+          <option value="Freelancer">Freelancer: I want to send proposals</option>
+        </select></label>
+      <label>Your name / company name <input type="text" name="name" required maxlength="100" placeholder="e.g. Kasun Fernando"></label>
+      <label>Email <input type="email" name="email" required placeholder="you@example.com"></label>
+      <label>Password (at least 6 characters) <input type="password" name="password" required minlength="6"></label>
+      <label>Main AI skill (for freelancers)
+        <select name="specialization">
+          {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+        </select></label>
+      <button type="submit">Create account</button>
+    </form>
+    <p>Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+  </div>
+  <aside class="auth-side">
+    <h3>What happens next</h3>
+    <p>Your account is created straight away and you are logged in to your dashboard.</p>
+    <ul class="v6-list">
+      <li>Clients post a project with a budget and a deadline</li>
+      <li>Freelancers send a proposal with a price and a time estimate</li>
+      <li>Passwords are stored as hashes, never as plain text</li>
+    </ul>
+    <p>Just looking around? <a href="{{ url_for('login') }}">Use a demo account instead</a>, no sign up needed.</p>
+  </aside>
+</div>
+{% endblock %}

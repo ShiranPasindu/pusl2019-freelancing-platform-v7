@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Submit a Proposal | AI Freelancing Platform{% endblock %}
+{% block description %}Submit a proposal for an AI project on the AI Freelancing Platform, with your price and time estimate.{% endblock %}
+{% block content %}
+<h2>Submit a Proposal</h2>
+<form method="post" class="form">
+  <label>Project
+    <select name="project_id" required>
+      {% for p in projects %}<option value="{{ p.ProjectID }}" {% if selected and p.ProjectID==selected %}selected{% endif %}>{{ p.Title }} ({{ p.Status }})</option>{% endfor %}
+    </select></label>
+  <label>Freelancer
+    <select name="freelancer_id" required>
+      {% for f in freelancers_list %}<option value="{{ f.FreelancerID }}" {% if selected_freelancer_id and f.FreelancerID == selected_freelancer_id %}selected{% endif %}>{{ f.FullName }}, {{ f.Specialization }}</option>{% endfor %}
+    </select></label>
+  <label>Cover letter <textarea name="cover_letter" required minlength="10" rows="4"></textarea></label>
+  <label>Proposed amount (Rs.) <input type="number" name="proposed_amount" min="1" step="0.01" required></label>
+  <label>Duration (days) <input type="number" name="duration_days" min="1" required></label>
+  <button type="submit">Submit Proposal</button>
+</form>
+{% endblock %}

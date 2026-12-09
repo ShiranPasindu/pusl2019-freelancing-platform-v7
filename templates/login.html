@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Log in | AI Freelancing Platform{% endblock %}
+{% block description %}Log in to the AI Freelancing Platform to post a project as a client or send a proposal as a freelancer.{% endblock %}
+{% block content %}
+<h2>Log in</h2>
+<p class="meta">Welcome back. Log in to see your dashboard, your projects and your payments.</p>
+<div class="auth-layout">
+  <div>
+    <form method="post" class="form auth-form">
+      <label>Email <input type="email" id="login-email" name="email" required placeholder="demo.client@example.com"></label>
+      <label>Password <input type="password" id="login-password" name="password" required minlength="6"></label>
+      <button type="submit">Log in</button>
+    </form>
+    <p>Don't have an account? <a href="{{ url_for('register') }}">Sign up</a></p>
+  </div>
+  <aside class="auth-side">
+    <h3>Try a demo account</h3>
+    <p>Both demo accounts use the password <strong>demo1234</strong>. Pick one to fill the form.</p>
+    <div class="demo-card">
+      <span class="tag category">Client</span>
+      <p><strong>demo.client@example.com</strong><br>Password: <strong>demo1234</strong><br><small>Linked to Lanka Tea Exports (Kasun Fernando). Post projects and pay.</small></p>
+      <button type="button" class="btn secondary demo-fill" data-email="demo.client@example.com">Use client demo</button>
+    </div>
+    <div class="demo-card">
+      <span class="tag category">Freelancer</span>
+      <p><strong>demo.freelancer@example.com</strong><br>Password: <strong>demo1234</strong><br><small>Linked to Nimal Perera. Send proposals and get hired.</small></p>
+      <button type="button" class="btn secondary demo-fill" data-email="demo.freelancer@example.com">Use freelancer demo</button>
+    </div>
+  </aside>
+</div>
+<script>
+document.querySelectorAll('.demo-fill').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    document.getElementById('login-email').value = btn.getAttribute('data-email');
+    document.getElementById('login-password').value = 'demo1234';
+    document.getElementById('login-password').focus();
+  });
+});
+</script>
+{% endblock %}

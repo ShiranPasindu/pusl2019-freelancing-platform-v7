@@ -1,0 +1,6 @@
+Flask==3.0.3
+# pyodbc is OPTIONAL. Install it only if you want to connect
+# to the real SQL Server database. Without it, the app uses
+# the built-in SQLite demo database (freelancing.db).
+# Uncomment the next line on a computer with SQL Server:
+# pyodbc==5.1.0

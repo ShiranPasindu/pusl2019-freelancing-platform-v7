@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Freelancers | AI Freelancing Platform{% endblock %}
+{% block description %}Browse AI freelancers on the AI Freelancing Platform. Filter by skill: Machine Learning, NLP, Computer Vision, Generative AI and more.{% endblock %}
+{% block content %}
+<h2>Freelancers</h2>
+<p class="section-label">The people</p>
+<p class="meta">AI specialists for Machine Learning, NLP, Computer Vision, Generative AI and more.</p>
+<div class="cat-links">
+  <a class="cat-link" href="{{ url_for('freelancers', skill='Machine Learning') }}">Machine Learning</a>
+  <a class="cat-link" href="{{ url_for('freelancers', skill='Deep Learning') }}">Deep Learning</a>
+  <a class="cat-link" href="{{ url_for('freelancers', skill='NLP') }}">NLP</a>
+  <a class="cat-link" href="{{ url_for('freelancers', skill='Computer Vision') }}">Computer Vision</a>
+  <a class="cat-link" href="{{ url_for('freelancers', skill='Generative AI') }}">Generative AI</a>
+  <a class="cat-link" href="{{ url_for('freelancers', skill='Data Analytics') }}">Data Analytics</a>
+</div>
+<form method="get" class="filter">
+  <input type="text" name="skill" placeholder="Filter by skill, e.g. NLP" value="{{ skill }}">
+  <button type="submit">Filter</button>
+  {% if skill %}<a href="{{ url_for('freelancers') }}">Clear filter</a>{% endif %}
+</form>
+<p><strong>Skills in the system:</strong>
+{% for s in skills %}<span class="tag">{{ s.SkillName }}</span> {% endfor %}</p>
+<div class="grid">
+  {% for f in freelancers %}
+  <article class="freelancer-card reveal">
+    <div class="profile-head">
+      <div class="monogram" aria-hidden="true">{{ f.FullName[:1] }}</div>
+      <div>
+        <h3><a href="{{ url_for('freelancer_detail', freelancer_id=f.FreelancerID) }}">{{ f.FullName }}</a></h3>
+        <p class="meta">{{ f.Specialization }}</p>
+      </div>
+    </div>
+    <p class="rating"><span class="star">&#9733;</span> {{ f.Rating }} / 5</p>
+    <p class="meta">{{ f.ExperienceYears }} yrs experience</p>
+    <p class="price">{{ f.HourlyRate|lkr }} <small>/ hr</small></p>
+    <div class="card-actions"><a class="btn" href="{{ url_for('freelancer_detail', freelancer_id=f.FreelancerID) }}">View Profile</a></div>
+  </article>
+  {% else %}<p class="empty">No freelancers match that skill.</p>{% endfor %}
+</div>
+{% endblock %}

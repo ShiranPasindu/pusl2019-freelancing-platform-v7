@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | AI Freelancing Platform{% endblock %}
+{% block description %}Your workspace on the AI Freelancing Platform: your projects or proposals, assignments, payments and rating.{% endblock %}
+{% block content %}
+<h2>Welcome back, {{ first_name }}.</h2>
+<p class="meta">Signed in as {{ role }}. This is your workspace, your work only.</p>
+
+<div class="cards">
+  <div class="card">
+    <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span>
+    {% if role == "Client" %}<strong>{{ my_projects|length }}</strong><span>My projects</span>{% else %}<strong>{{ my_proposals|length }}</strong><span>My proposals</span>{% endif %}
+  </div>
+  <div class="card">
+    <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+    <strong>{{ my_assignments|length }}</strong><span>My assignments</span>
+  </div>
+  <div class="card">
+    <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span>
+    <strong class="accent">{{ payments_total|lkr }}</strong><span>Paid total</span>
+  </div>
+  <div class="card">
+    <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+    {% if role == "Freelancer" %}<strong>{% if avg_rating %}{{ "%.2f"|format(avg_rating) }} / 5{% else %}No ratings yet{% endif %}</strong><span>My average rating</span>{% else %}<strong>{{ my_payments|length }}</strong><span>My payments</span>{% endif %}
+  </div>
+</div>
+
+<p>
+  {% if role == "Client" %}<a class="btn" href="{{ url_for('project_new') }}">+ Post a Project</a>{% else %}<a class="btn" href="{{ url_for('proposal_new') }}">Submit a Proposal</a>{% endif %}
+  <a class="btn secondary" href="{{ url_for('assign') }}">Assign</a>
+  <a class="btn secondary" href="{{ url_for('payments') }}">Payments</a>
+  <a class="btn secondary" href="{{ url_for('reviews') }}">Reviews</a>
+  <a class="btn secondary" href="{{ url_for('reports') }}">Reports</a>
+</p>
+
+{% if role == "Client" %}
+<h3>My recent projects</h3>
+{% if my_projects %}
+<table>
+  <tr><th>Project</th><th>Category</th><th>Budget</th><th>Status</th><th>Deadline</th></tr>
+  {% for p in my_projects %}<tr><td><a href="{{ url_for('project_detail', project_id=p.ProjectID) }}">{{ p.Title }}</a></td><td>{{ p.Category }}</td><td>{{ p.Budget|lkr }}</td><td><span class="status {{ p.Status|replace(' ', '-') }}">{{ p.Status }}</span></td><td>{{ p.Deadline }}</td></tr>{% endfor %}
+</table>
+{% else %}<p class="empty">Nothing here yet.</p>{% endif %}
+{% else %}
+<h3>My proposals</h3>
+{% if my_proposals %}
+<table>
+  <tr><th>Project</th><th>Proposed amount</th><th>Duration</th><th>Status</th><th>Submitted</th></tr>
+  {% for pr in my_proposals %}<tr><td><a href="{{ url_for('project_detail', project_id=pr.ProjectID) }}">{{ pr.Title }}</a></td><td>{{ pr.ProposedAmount|lkr }}</td><td>{{ pr.ProposedDurationDays }} days</td><td><span class="status {{ pr.Status|replace(' ', '-') }}">{{ pr.Status }}</span></td><td>{{ pr.SubmittedDate }}</td></tr>{% endfor %}
+</table>
+{% else %}<p class="empty">Nothing here yet.</p>{% endif %}
+{% endif %}
+
+<h3>My assignments</h3>
+{% if my_assignments %}
+<table>
+  <tr><th>Project</th><th>Status</th><th>Start</th><th>Paid so far</th></tr>
+  {% for a in my_assignments %}<tr><td><a href="{{ url_for('project_detail', project_id=a.ProjectID) }}">{{ a.Title }}</a></td><td><span class="status {{ a.Status|replace(' ', '-') }}">{{ a.Status }}</span></td><td>{{ a.StartDate }}</td><td>{{ a.AmountPaid|lkr }}</td></tr>{% endfor %}
+</table>
+{% else %}<p class="empty">Nothing here yet.</p>{% endif %}
+
+<h3>Recent payments</h3>
+{% if my_payments %}
+<table>
+  <tr><th>Project</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th></tr>
+  {% for pay in my_payments %}<tr><td>{{ pay.Title }}</td><td>{{ pay.Amount|lkr }}</td><td>{{ pay.PaymentMethod }}</td><td>{{ pay.PaymentDate }}</td><td><span class="status {{ pay.PaymentStatus|replace(' ', '-') }}">{{ pay.PaymentStatus }}</span></td></tr>{% endfor %}
+</table>
+{% else %}<p class="empty">Nothing here yet.</p>{% endif %}
+{% endblock %}

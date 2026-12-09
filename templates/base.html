@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}AI Freelancing Platform{% endblock %}</title>
+<meta name="description" content="{% block description %}AI Freelancing Platform: connecting clients with AI freelancers.{% endblock %}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ self.title() }}">
+<meta property="og:description" content="{{ self.description() }}">
+<meta property="og:image" content="{{ url_for('static', filename='hero.jpg', _external=True) }}">
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script>(function(){try{var s=window.localStorage.getItem('theme');var t=s||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="{{ url_for('home') }}">AI Freelancing<span class="logo-dot">.</span></a>
+    <nav aria-label="Main navigation">
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('projects') }}">Projects</a>
+      <a href="{{ url_for('freelancers') }}">Freelancers</a>
+      <a href="{{ url_for('reports') }}">Reports</a>
+      {% if current_user %}<a href="{{ url_for('dashboard') }}">Dashboard</a>{% endif %}
+    </nav>
+    <div class="header-actions">
+      <a class="header-search" href="{{ url_for('projects') }}" aria-label="Search projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></a>
+      {% if current_user %}
+      <span class="nav-user">{{ current_user.name }} ({{ current_user.role }})</span>
+      <a class="header-auth" href="{{ url_for('logout') }}">Logout</a>
+      {% else %}
+      <a class="header-auth" href="{{ url_for('login') }}">Login</a>
+      {% endif %}
+      <button type="button" class="theme-toggle" id="theme-toggle" role="switch" aria-checked="false" aria-label="Switch to dark mode"><span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-knob"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span></span><span id="theme-toggle-label">Dark</span></button>
+      <a href="{{ url_for('project_new') }}" class="btn">+ Post a Project</a>
+    </div>
+  </div>
+</header>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <p class="flash {{ category }}">{{ message|safe }}</p>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer><p>AI Freelancing Platform. Amounts in LKR.</p>
+<p><a href="{{ url_for('home') }}">Home</a> &middot; <a href="{{ url_for('projects') }}">Projects</a> &middot; <a href="{{ url_for('freelancers') }}">Freelancers</a> &middot; <a href="{{ url_for('reports') }}">Reports</a>{% if current_user %} &middot; <a href="{{ url_for('dashboard') }}">Dashboard</a>{% endif %} &middot; <a href="{{ url_for('assign') }}">Assign</a> &middot; <a href="{{ url_for('payments') }}">Payments</a> &middot; <a href="{{ url_for('reviews') }}">Reviews</a></p>
+<p>Contact: <a href="mailto:hello@ai-freelancing.demo">hello@ai-freelancing.demo</a> (demo address) &middot; <a href="{{ url_for('privacy') }}">Privacy Policy</a> &middot; <a href="{{ url_for('terms') }}">Terms &amp; Conditions</a></p></footer>
+<div class="mobile-cta" aria-label="Quick actions"><a class="btn" href="{{ url_for('project_new') }}">+ Post a Project</a><a class="btn secondary" href="{{ url_for('login') }}">Login</a></div>
+<div class="cookie-banner" id="cookie-banner" role="dialog" aria-label="Cookie notice"><p>This demo site uses only a session cookie, to keep you logged in. No tracking cookies.</p><button type="button" id="cookie-ok">OK, got it</button></div>
+<script>
+(function () {
+  // Dark mode toggle: saved choice first, then the OS preference
+  var themeBtn = document.getElementById('theme-toggle');
+  var themeLabel = document.getElementById('theme-toggle-label');
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    if (themeBtn) {
+      var dark = theme === 'dark';
+      themeBtn.setAttribute('aria-checked', dark ? 'true' : 'false');
+      themeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      if (themeLabel) { themeLabel.textContent = dark ? 'Light' : 'Dark'; }
+    }
+  }
+  if (themeBtn) {
+    applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
+    themeBtn.addEventListener('click', function () {
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      try { window.localStorage.setItem('theme', next); } catch (e) {}
+      applyTheme(next);
+    });
+  }
+
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Scroll reveal: cards fade/slide up when they come into view
+  var items = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window) || !items.length || reduced) {
+    items.forEach(function (el) { el.classList.add('visible'); });
+  } else {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    items.forEach(function (el) { observer.observe(el); });
+  }
+
+  // Count-up stats: animate the numbers when they scroll into view
+  function countUp(el) {
+    var target = parseFloat(el.getAttribute('data-count') || '0');
+    var isMoney = el.getAttribute('data-format') === 'money';
+    if (reduced) {
+      el.textContent = isMoney ? 'Rs. ' + target.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : String(Math.round(target));
+      return;
+    }
+    var start = null, duration = 1200;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / duration, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      var val = target * eased;
+      el.textContent = isMoney ? 'Rs. ' + val.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : String(Math.round(val));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  var counters = document.querySelectorAll('.count-up');
+  if (counters.length) {
+    if (!('IntersectionObserver' in window) || reduced) {
+      counters.forEach(countUp);
+    } else {
+      var cObs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) { countUp(entry.target); cObs.unobserve(entry.target); }
+        });
+      }, { threshold: 0.4 });
+      counters.forEach(function (el) { cObs.observe(el); });
+    }
+  }
+
+  // Gentle parallax on the hero illustration: moves a little on scroll and mouse move
+  var art = document.querySelector('.hero-art');
+  if (art && !reduced) {
+    var hero = document.querySelector('.hero');
+    window.addEventListener('scroll', function () {
+      if (!hero) return;
+      var r = hero.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      var shift = Math.max(-14, Math.min(14, window.scrollY * 0.06));
+      art.style.transform = 'translateY(' + shift + 'px)';
+    }, { passive: true });
+    hero.addEventListener('mousemove', function (e) {
+      var r = hero.getBoundingClientRect();
+      var dx = ((e.clientX - r.left) / r.width - 0.5) * 10;
+      var dy = ((e.clientY - r.top) / r.height - 0.5) * 8;
+      art.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    });
+    hero.addEventListener('mouseleave', function () { art.style.transform = ''; });
+  }
+  // Loading state: disable the submit button and show "Please wait" on POST forms
+  document.querySelectorAll('form[method="post"]').forEach(function (form) {
+    form.addEventListener('submit', function () {
+      var btn = form.querySelector('button[type="submit"]');
+      if (btn && !btn.disabled) { btn.disabled = true; btn.textContent = 'Please wait...'; }
+    });
+  });
+
+  // Cookie banner: show once, remember dismissal in localStorage
+  var banner = document.getElementById('cookie-banner');
+  var okBtn = document.getElementById('cookie-ok');
+  if (banner) {
+    try {
+      if (window.localStorage.getItem('cookie-ok') !== '1') { banner.classList.add('show'); }
+    } catch (e) { banner.classList.add('show'); }
+    if (okBtn) {
+      okBtn.addEventListener('click', function () {
+        banner.classList.remove('show');
+        try { window.localStorage.setItem('cookie-ok', '1'); } catch (e) {}
+      });
+    }
+  }
+})();
+</script>
+</body>
+</html>

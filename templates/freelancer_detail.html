@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ freelancer.FullName }} | AI Freelancing Platform{% endblock %}
+{% block description %}View this AI freelancer: skills, services, assignments, hourly rate and client reviews.{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="profile-head">
+    <div class="monogram large" aria-hidden="true">{{ freelancer.FullName[:1] }}</div>
+    <div>
+      <h2>{{ freelancer.FullName }}</h2>
+      <p class="meta">{{ freelancer.Specialization }}</p>
+      <p class="rating"><span class="star">&#9733;</span> {{ freelancer.Rating }} / 5 <small>(average from client reviews: {{ avg_rating }})</small></p>
+    </div>
+  </div>
+  <p class="price">{{ freelancer.HourlyRate|lkr }} <small>/ hr &middot; {{ freelancer.ExperienceYears }} years experience</small></p>
+  <p><strong>Email:</strong> {{ freelancer.Email }} | <strong>Phone:</strong> {{ freelancer.Phone }} | <strong>Joined:</strong> {{ freelancer.JoinDate }}</p>
+</section>
+
+<section class="section">
+  <h3>Skills</h3>
+  <ul class="tags">{% for s in skills %}<li>{{ s.SkillName }} <em>({{ s.Category }})</em></li>{% else %}<li>No skills listed.</li>{% endfor %}</ul>
+</section>
+
+<section class="section">
+  <h3>Services offered</h3>
+  <ul>{% for s in services %}<li>{{ s.ServiceName }}: <span class="price">{{ s.BasePrice|lkr }}</span></li>{% else %}<li>No services listed.</li>{% endfor %}</ul>
+</section>
+
+<section class="section">
+  <h3>Assignments</h3>
+  <table>
+    <tr><th>Project</th><th>Status</th><th>Start</th><th>Paid so far (Rs.)</th></tr>
+    {% for a in assignments %}
+    <tr><td><a href="{{ url_for('project_detail', project_id=a.ProjectID) }}">{{ a.Title }}</a></td><td><span class="status {{ a.Status|replace(' ', '-') }}">{{ a.Status }}</span></td><td>{{ a.StartDate }}</td><td>{{ a.AmountPaid|lkr }}</td></tr>
+    {% else %}<tr><td colspan="4">No assignments yet.</td></tr>{% endfor %}
+  </table>
+</section>
+
+<section class="section">
+  <h3>Reviews from clients</h3>
+  <ul>{% for rv in reviews %}<li><strong>{{ rv.Rating }}/5:</strong> {{ rv.Comment }}</li>{% else %}<li>No reviews yet.</li>{% endfor %}</ul>
+  <p><a href="{{ url_for('freelancers') }}">← Back to freelancers</a></p>
+</section>
+{% endblock %}

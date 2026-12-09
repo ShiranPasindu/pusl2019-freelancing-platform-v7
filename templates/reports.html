@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Reports | AI Freelancing Platform{% endblock %}
+{% block description %}Reports for the AI Freelancing Platform: projects by status and category, revenue by category, top freelancers and payment summaries.{% endblock %}
+{% block content %}
+<h2>Reports</h2>
+
+<h3>Projects by status</h3>
+<table><tr><th>Status</th><th>Total</th></tr>
+{% for r in by_status %}<tr><td><span class="status {{ r.Status|replace(' ', '-') }}">{{ r.Status }}</span></td><td>{{ r.Total }}</td></tr>{% endfor %}</table>
+
+<h3>Projects by category</h3>
+<table><tr><th>Category</th><th>Total</th></tr>
+{% for r in by_category %}<tr><td>{{ r.Category }}</td><td>{{ r.Total }}</td></tr>{% endfor %}</table>
+
+<h3>Revenue by category (Paid payments only)</h3>
+<table><tr><th>Category</th><th>Total revenue (Rs.)</th></tr>
+{% for r in revenue_by_category %}<tr><td>{{ r.Category }}</td><td>{{ r.TotalRevenue|lkr }}</td></tr>{% endfor %}</table>
+
+<h3>Top freelancers by rating</h3>
+<table><tr><th>Freelancer</th><th>Rating</th><th>Projects</th><th>Total earnings (Rs.)</th></tr>
+{% for f in top_freelancers %}<tr><td>{{ f.FullName }}</td><td>{{ f.Rating }} / 5</td><td>{{ f.TotalProjects }}</td><td>{{ f.TotalEarnings|lkr }}</td></tr>{% endfor %}</table>
+
+<h3>Project payment summary</h3>
+<table><tr><th>Project</th><th>Budget (Rs.)</th><th>Paid (Rs.)</th><th>Payments</th><th>Outstanding (Rs.)</th></tr>
+{% for p in payment_summary %}<tr><td>{{ p.Title }}</td><td>{{ p.Budget|lkr }}</td><td>{{ p.TotalPaid|lkr }}</td><td>{{ p.PaymentCount }}</td><td>{{ (p.Budget - p.TotalPaid)|lkr }}</td></tr>{% endfor %}</table>
+{% endblock %}

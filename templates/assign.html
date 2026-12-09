@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Assign a Freelancer | AI Freelancing Platform{% endblock %}
+{% block description %}Assign an accepted proposal to a freelancer on the AI Freelancing Platform. The project status changes to Assigned automatically.{% endblock %}
+{% block content %}
+<h2>Assign a Freelancer to a Project</h2>
+<p>Choose an <strong>Accepted</strong> proposal. When you assign, the project status automatically changes to <strong>Assigned</strong>. This is Trigger 1 from the database script.</p>
+<form method="post" class="form">
+  <label>Project
+    <select name="project_id" required>
+      {% for p in projects %}<option value="{{ p.ProjectID }}">{{ p.Title }} ({{ p.Status }})</option>{% endfor %}
+    </select></label>
+  <label>Accepted proposal
+    <select name="proposal_id" required>
+      {% for pr in proposals %}<option value="{{ pr.ProposalID }}">{{ pr.Title }}, {{ pr.FullName }}, {{ pr.ProposedAmount|lkr }}</option>{% endfor %}
+    </select></label>
+  <label>Start date <input type="date" name="start_date" required></label>
+  <button type="submit">Assign Freelancer</button>
+</form>
+{% if not proposals %}<p>No accepted proposals are available to assign yet. Submit a proposal first, or use the sample data.</p>{% endif %}
+{% endblock %}

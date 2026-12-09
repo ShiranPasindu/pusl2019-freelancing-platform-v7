@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_thumbs.html" import art %}
+{% block title %}Projects | AI Freelancing Platform{% endblock %}
+{% block description %}Browse AI projects on the AI Freelancing Platform. Filter by category or status, or search for a chatbot, computer vision or data analytics project.{% endblock %}
+{% block content %}
+<h2>Projects</h2>
+<p class="section-label">Browse the work</p>
+<p class="meta">Browse AI projects, or post your own. Filter by category, status, or search by keyword.</p>
+<div class="cat-links">
+  <a class="cat-link {% if not selected_category %}active{% endif %}" href="{{ url_for('projects') }}">All categories</a>
+  {% for c in categories %}<a class="cat-link {% if c==selected_category %}active{% endif %}" href="{{ url_for('projects', category=c) }}">{{ c }}</a>{% endfor %}
+</div>
+<form method="get" class="filter">
+  <input type="text" name="q" placeholder="Search projects..." value="{{ search }}">
+  <select name="category"><option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c }}" {% if c==selected_category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <select name="status"><option value="">All statuses</option>
+    {% for s in statuses %}<option value="{{ s }}" {% if s==selected_status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+  </select>
+  <button type="submit">Filter</button>
+  <a href="{{ url_for('project_new') }}" class="btn">+ Post a Project</a>
+</form>
+<div class="grid">
+  {% for p in projects %}
+  <article class="project-card reveal">
+    <span class="thumb">{{ art(p.Category) }}</span>
+    <span class="tag category">{{ p.Category }}</span>
+    <h3><a href="{{ url_for('project_detail', project_id=p.ProjectID) }}">{{ p.Title }}</a></h3>
+    <p class="meta">{{ p.CompanyName }} &middot; Deadline: {{ p.Deadline }}</p>
+    <p class="price">{{ p.Budget|lkr }} <small>budget</small></p>
+    <p><span class="status {{ p.Status|replace(' ', '-') }}">{{ p.Status }}</span></p>
+    <div class="card-actions">
+      <a class="btn" href="{{ url_for('project_detail', project_id=p.ProjectID) }}">View project</a>
+      <a class="btn secondary" href="{{ url_for('proposal_new', project_id=p.ProjectID) }}">Submit Proposal</a>
+    </div>
+  </article>
+  {% else %}
+  <p class="empty">No projects match that filter.</p>
+  {% endfor %}
+</div>
+{% endblock %}

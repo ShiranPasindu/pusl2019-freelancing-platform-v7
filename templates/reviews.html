@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Reviews | AI Freelancing Platform{% endblock %}
+{% block description %}Read and add reviews on the AI Freelancing Platform. Clients review freelancers after a project.{% endblock %}
+{% block content %}
+<h2>Reviews</h2>
+<table>
+  <tr><th>Project</th><th>Reviewer type</th><th>Rating</th><th>Comment</th><th>Date</th></tr>
+  {% for rv in reviews %}
+  <tr><td>{{ rv.Title }}</td><td>{{ rv.ReviewerType }}</td><td>{{ rv.Rating }} / 5</td><td>{{ rv.Comment }}</td><td>{{ rv.ReviewDate }}</td></tr>
+  {% else %}<tr><td colspan="5">No reviews yet.</td></tr>{% endfor %}
+</table>
+
+<h3>Add a review</h3>
+<form method="post" class="form">
+  <label>Project
+    <select name="project_id" required>
+      {% for p in projects %}<option value="{{ p.ProjectID }}">{{ p.Title }}</option>{% endfor %}
+    </select></label>
+  <label>Reviewer type
+    <select name="reviewer_type" required><option value="Client">Client</option><option value="Freelancer">Freelancer</option></select></label>
+  <label>Reviewer ID (ClientID or FreelancerID) <input type="number" name="reviewer_id" min="1" required></label>
+  <label>Reviewee ID (the person being reviewed) <input type="number" name="reviewee_id" min="1" required></label>
+  <label>Rating (1 to 5) <input type="number" name="rating" min="1" max="5" required></label>
+  <label>Comment <textarea name="comment" minlength="3" rows="3"></textarea></label>
+  <button type="submit">Add Review</button>
+</form>
+<p><em>Tip: to review a freelancer, set Reviewer type = Client, Reviewer ID = the client's ID, Reviewee ID = the freelancer's ID.</em></p>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ project.Title }} | AI Freelancing Platform{% endblock %}
+{% block description %}View this AI project: requirements, proposals, assignment, payments and reviews.{% endblock %}
+{% block content %}
+<section class="section">
+  <span class="tag category">{{ project.Category }}</span>
+  <h2>{{ project.Title }}</h2>
+  <p><strong>Client:</strong> {{ project.CompanyName }} ({{ project.ContactName }}, {{ project.ClientEmail }})</p>
+  <p><strong>Status:</strong> <span class="status {{ project.Status|replace(' ', '-') }}">{{ project.Status }}</span> |
+  <strong>Posted:</strong> {{ project.PostedDate }} | <strong>Deadline:</strong> {{ project.Deadline }}</p>
+  <p class="price">Budget: {{ project.Budget|lkr }}</p>
+  <p><strong>Fee with 10% platform fee:</strong> {{ fee|lkr }}</p>
+  <p>{{ project.Description }}</p>
+</section>
+
+<section class="section">
+  <h3>Requirements</h3>
+  <ul>{% for r in requirements %}<li>{{ r.RequirementText }} <em>({{ r.Priority }})</em></li>{% else %}<li>No requirements listed.</li>{% endfor %}</ul>
+</section>
+
+<section class="section">
+  <h3>Proposals ({{ proposals|length }})</h3>
+  {% for pr in proposals %}
+  <div class="proposal">
+    <p><strong>{{ pr.FullName }}</strong>: <span class="status {{ pr.Status|replace(' ', '-') }}">{{ pr.Status }}</span></p>
+    <p class="price">{{ pr.ProposedAmount|lkr }} <small>&middot; {{ pr.ProposedDurationDays }} days</small></p>
+    <p>{{ pr.CoverLetter }}</p>
+  </div>
+  {% else %}<p class="empty">No proposals yet.</p>{% endfor %}
+  <p><a class="btn" href="{{ url_for('proposal_new', project_id=project.ProjectID) }}">Submit a proposal</a>
+  <a class="btn secondary" href="{{ url_for('assign') }}">Assign a freelancer</a></p>
+</section>
+
+{% if assignment %}
+<section class="section">
+  <h3>Assignment</h3>
+  <p><strong>{{ assignment.FullName }}</strong>, started {{ assignment.StartDate }}, status <span class="status {{ assignment.Status|replace(' ', '-') }}">{{ assignment.Status }}</span>, paid so far {{ assignment.AmountPaid|lkr }}</p>
+</section>
+{% endif %}
+
+<section class="section">
+  <h3>Payments</h3>
+  <table>
+    <tr><th>Freelancer</th><th>Amount (Rs.)</th><th>Date</th><th>Method</th><th>Status</th></tr>
+    {% for pay in payments %}
+    <tr><td>{{ pay.FullName }}</td><td>{{ pay.Amount|lkr }}</td><td>{{ pay.PaymentDate }}</td><td>{{ pay.PaymentMethod }}</td><td><span class="status {{ pay.PaymentStatus|replace(' ', '-') }}">{{ pay.PaymentStatus }}</span></td></tr>
+    {% else %}<tr><td colspan="5">No payments yet.</td></tr>{% endfor %}
+  </table>
+</section>
+
+<section class="section">
+  <h3>Reviews</h3>
+  <ul>{% for rv in reviews %}<li><strong>{{ rv.Rating }}/5</strong> ({{ rv.ReviewerType }}): {{ rv.Comment }}</li>{% else %}<li>No reviews yet.</li>{% endfor %}</ul>
+  <p><a href="{{ url_for('projects') }}">← Back to projects</a></p>
+</section>
+{% endblock %}

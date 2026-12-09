@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% from "_thumbs.html" import art %}
+{% block title %}Home | AI Freelancing Platform{% endblock %}
+{% block description %}Find an AI freelancer, or post your AI project. Clients post Machine Learning, NLP, Computer Vision and Generative AI projects; freelancers send proposals, get hired and get paid.{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-masthead">
+      <p class="kicker">AI Projects &amp; Services</p>
+      <span class="hero-issue">{{ counts.projects }} projects &middot; {{ counts.freelancers }} freelancers</span>
+    </div>
+    <h2><span class="v6-line"><span>Hire an AI freelancer,</span></span><span class="v6-line"><span><em>or post your project.</em></span></span></h2>
+    <div class="hero-spread">
+      <div>
+        <p class="lede">Clients post AI projects. Freelancers offer Machine Learning, NLP, Computer Vision and more. Then they send a proposal, get hired, and get paid.</p>
+        <form class="hero-search" method="get" action="{{ url_for('projects') }}">
+          <input type="text" name="q" placeholder="Try chatbot, computer vision or data analytics..." aria-label="Search projects">
+          <button type="submit">Search</button>
+        </form>
+        <div class="cat-links">
+          <a class="cat-link" href="{{ url_for('projects', category='Machine Learning') }}">Machine Learning</a>
+          <a class="cat-link" href="{{ url_for('projects', category='Deep Learning') }}">Deep Learning</a>
+          <a class="cat-link" href="{{ url_for('projects', category='Natural Language Processing') }}">Natural Language Processing</a>
+          <a class="cat-link" href="{{ url_for('projects', category='Computer Vision') }}">Computer Vision</a>
+          <a class="cat-link" href="{{ url_for('projects', category='Generative AI') }}">Generative AI</a>
+          <a class="cat-link" href="{{ url_for('projects', category='Data Analytics') }}">Data Analytics</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <video class="hero-video" autoplay muted loop playsinline poster="{{ url_for('static', filename='hero.jpg') }}">
+          <source src="{{ url_for('static', filename='hero.mp4') }}" type="video/mp4">
+          <img src="{{ url_for('static', filename='hero.jpg') }}" alt="Illustration of a freelancer waving at a laptop and a client holding a phone, with a hired chatbot project card">
+        </video>
+        <p class="hero-caption"><strong>Watch:</strong> a client asks for a chatbot, the freelancer waves and types, and the project is hired.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="v6-section-head reveal">
+  <span class="v6-section-num">01</span>
+  <h2>Featured projects</h2>
+  <span class="v6-section-note">Real work from the sample data</span>
+</div>
+<div class="grid">
+  {% for p in featured_projects %}
+  <article class="project-card reveal">
+    <span class="thumb">{{ art("proj" ~ loop.index) }}</span>
+    <span class="tag category">{{ p.Category }}</span>
+    <h3><a href="{{ url_for('project_detail', project_id=p.ProjectID) }}">{{ p.Title }}</a></h3>
+    <p class="meta">{{ p.CompanyName }} &middot; Deadline: {{ p.Deadline }}</p>
+    <p class="price">{{ p.Budget|lkr }} <small>budget</small></p>
+    <p><span class="status {{ p.Status|replace(' ', '-') }}">{{ p.Status }}</span></p>
+    <div class="card-actions"><a class="btn" href="{{ url_for('project_detail', project_id=p.ProjectID) }}">View project &rarr;</a></div>
+  </article>
+  {% else %}
+  <p class="empty">No projects yet.</p>
+  {% endfor %}
+</div>
+
+<div class="v6-section-head reveal">
+  <span class="v6-section-num">02</span>
+  <h2>Three ways in</h2>
+  <span class="v6-section-note">Pick the side you are on</span>
+</div>
+<div class="v6-ways reveal">
+  <div class="v6-way">
+    <span class="v6-way-num">01</span>
+    <span class="v6-way-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg></span>
+    <h3>Post a project</h3>
+    <p>Describe your AI project, set a budget and a deadline. Freelancers send you proposals.</p>
+    <ul class="v6-list">
+      <li>Describe your AI project</li>
+      <li>Set a budget and a deadline</li>
+      <li>Get proposals in hours</li>
+    </ul>
+    <a class="btn" href="{{ url_for('project_new') }}">+ Post a Project</a>
+  </div>
+  <div class="v6-way">
+    <span class="v6-way-num">02</span>
+    <h3>Find a freelancer</h3>
+    <p>Real people, real ratings. Pick by skill, price and reviews.</p>
+    {% for f in featured %}
+    <a class="v6-freel" href="{{ url_for('freelancer_detail', freelancer_id=f.FreelancerID) }}">
+      <span class="v6-avatar" aria-hidden="true">{{ f.initials }}</span>
+      <span><strong>{{ f.FullName }}</strong><small>&#9733; {{ "%.1f"|format(f.Rating) }} &middot; {{ f.Specialization }}</small></span>
+    </a>
+    {% endfor %}
+  </div>
+  <div class="v6-way">
+    <span class="v6-way-num">03</span>
+    <span class="v6-way-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/><polyline points="9.5 12.5 11 14 14.5 10.5"/></svg></span>
+    <h3>Get hired</h3>
+    <p>Show your AI skills, send a proposal, get hired and get paid.</p>
+    <ul class="v6-list">
+      <li>Create your freelancer profile</li>
+      <li>Send a proposal with your price</li>
+      <li>Get hired and get paid</li>
+    </ul>
+    <a class="btn secondary" href="{{ url_for('register') }}">Create your profile &rarr;</a>
+  </div>
+</div>
+
+<div class="v6-section-head reveal">
+  <span class="v6-section-num">03</span>
+  <h2>Browse AI services</h2>
+  <span class="v6-section-note">What can an AI freelancer build for you?</span>
+</div>
+<div class="v6-pills">
+  <a class="cat-link active" href="{{ url_for('projects', category='Machine Learning') }}">Machine Learning</a>
+  <a class="cat-link" href="{{ url_for('projects', category='Deep Learning') }}">Deep Learning</a>
+  <a class="cat-link" href="{{ url_for('projects', category='Natural Language Processing') }}">Natural Language Processing</a>
+  <a class="cat-link" href="{{ url_for('projects', category='Computer Vision') }}">Computer Vision</a>
+  <a class="cat-link" href="{{ url_for('projects', category='Generative AI') }}">Generative AI</a>
+  <a class="cat-link" href="{{ url_for('projects', category='Data Analytics') }}">Data Analytics</a>
+</div>
+<div class="v6-services reveal">
+  <a class="v6-tile" href="{{ url_for('projects', q='chatbot') }}"><span class="thumb">{{ art("chatbot") }}</span><span class="v6-tile-icon-ring" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><circle cx="8.5" cy="11.5" r="0.6" fill="currentColor"/><circle cx="12" cy="11.5" r="0.6" fill="currentColor"/><circle cx="15.5" cy="11.5" r="0.6" fill="currentColor"/></svg></span><small>Chatbots</small><h3>WhatsApp AI Chatbot</h3><p>Chat with customers, 24/7</p></a>
+  <a class="v6-tile" href="{{ url_for('projects', q='logo') }}"><span class="thumb">{{ art("logo") }}</span><span class="v6-tile-icon-ring" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span><small>Logo &amp; Brand</small><h3>Logo Design</h3><p>A logo people remember</p></a>
+  <a class="v6-tile" href="{{ url_for('projects', category='Computer Vision') }}"><span class="thumb">{{ art("vision") }}</span><span class="v6-tile-icon-ring" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span><small>Vision</small><h3>Image Recognition</h3><p>See what is in a photo</p></a>
+  <a class="v6-tile" href="{{ url_for('projects', category='Data Analytics') }}"><span class="thumb">{{ art("analytics") }}</span><span class="v6-tile-icon-ring" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/><line x1="2" y1="20" x2="22" y2="20"/></svg></span><small>Data</small><h3>Analytics Dashboard</h3><p>Your numbers, clear at a glance</p></a>
+  <a class="v6-tile" href="{{ url_for('projects', category='Natural Language Processing') }}"><span class="thumb">{{ art("nlp") }}</span><span class="v6-tile-icon-ring" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span><small>NLP</small><h3>Text Summariser</h3><p>Long text, short and clear</p></a>
+  <a class="v6-tile" href="{{ url_for('projects', category='Generative AI') }}"><span class="thumb">{{ art("generative") }}</span><span class="v6-tile-icon-ring" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l0.9 2.1L22 18l-2.1 0.9L19 21l-0.9-2.1L16 18l2.1-0.9L19 15z"/></svg></span><small>Generative AI</small><h3>AI Content Writer</h3><p>Words that sound human</p></a>
+  <a class="v6-tile" href="{{ url_for('projects', q='voice') }}"><span class="thumb">{{ art("voice") }}</span><span class="v6-tile-icon-ring" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/></svg></span><small>Voice</small><h3>Voice Assistant</h3><p>Hands-free help, by voice</p></a>
+  <a class="v6-tile" href="{{ url_for('projects', category='Machine Learning') }}"><span class="thumb">{{ art("prediction") }}</span><span class="v6-tile-icon-ring" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg></span><small>ML</small><h3>Prediction Model</h3><p>Guess what is next, with data</p></a>
+</div>
+
+<div class="v7-stats-band reveal" aria-label="Platform numbers">
+  <div class="v7-stat">
+    <strong class="count-up" data-count="{{ counts.projects }}">{{ counts.projects }}</strong><span>Projects</span>
+  </div>
+  <div class="v7-stat">
+    <strong class="count-up" data-count="{{ counts.freelancers }}">{{ counts.freelancers }}</strong><span>Freelancers</span>
+  </div>
+  <div class="v7-stat">
+    <strong class="count-up" data-count="{{ counts.proposals }}">{{ counts.proposals }}</strong><span>Proposals</span>
+  </div>
+  <div class="v7-stat">
+    <strong class="count-up accent" data-count="{{ counts.revenue|int }}" data-format="money">{{ counts.revenue|lkr }}</strong><span>Paid to freelancers</span>
+  </div>
+</div>
+
+<div class="v6-section-head reveal">
+  <span class="v6-section-num">04</span>
+  <h2>How it works</h2>
+  <span class="v6-section-note">Three steps, start to finish</span>
+</div>
+<div class="v6-how reveal">
+  <div class="v6-how-step">
+    <span class="v6-how-num">1</span>
+    <h3>Post a project</h3>
+    <p>A client posts an AI project with a budget and a deadline.</p>
+  </div>
+  <div class="v6-how-step">
+    <span class="v6-how-num">2</span>
+    <h3>Get proposals</h3>
+    <p>Freelancers send a proposal with a price and a time estimate.</p>
+  </div>
+  <div class="v6-how-step">
+    <span class="v6-how-num">3</span>
+    <h3>Hire and pay</h3>
+    <p>Pick one freelancer, track the work, pay, and leave a review.</p>
+  </div>
+</div>
+
+<div class="v6-section-head reveal">
+  <span class="v6-section-num">05</span>
+  <h2>Latest work</h2>
+  <span class="v6-section-note">Recent projects</span>
+</div>
+<div class="grid">
+  {% for p in recent %}
+  <article class="project-card reveal">
+    <span class="thumb">{{ art(p.Category) }}</span>
+    <span class="tag category">{{ p.Category }}</span>
+    <h3><a href="{{ url_for('project_detail', project_id=p.ProjectID) }}">{{ p.Title }}</a></h3>
+    <p class="meta">{{ p.CompanyName }} &middot; Deadline: {{ p.Deadline }}</p>
+    <p class="price">{{ p.Budget|lkr }} <small>budget</small></p>
+    <p><span class="status {{ p.Status|replace(' ', '-') }}">{{ p.Status }}</span></p>
+    <div class="card-actions"><a class="btn" href="{{ url_for('project_detail', project_id=p.ProjectID) }}">View project</a></div>
+  </article>
+  {% else %}
+  <p class="empty">No projects yet.</p>
+  {% endfor %}
+</div>
+<p><a class="btn" href="{{ url_for('projects') }}">View all projects</a>
+<a class="btn secondary" href="{{ url_for('freelancers') }}">Browse freelancers</a>
+<a class="btn secondary" href="{{ url_for('reports') }}">View reports</a></p>
+
+<div class="v6-proof reveal">
+  <div>
+    <h2>One real job, with a price and a time</h2>
+    <p>Chatbot for an online store, built by Nimal Perera and hired in 3 days.</p>
+  </div>
+  <div class="v6-proof-price">
+    <strong>Rs. 120,000.00</strong>
+    <span>&#10003; Hired: Chatbot project</span>
+  </div>
+</div>
+{% endblock %}

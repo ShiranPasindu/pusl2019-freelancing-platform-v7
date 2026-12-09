@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Local demo database - created automatically on first run.
+# Do NOT commit your own copy if you have already seeded it;
+# a fresh copy is created from seed_data.py.
+freelancing.db
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
