@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}AI Freelancing Platform{% endblock %}</title>
-<meta name="description" content="{% block description %}AI Freelancing Platform: connecting clients with AI freelancers.{% endblock %}">
+<title>{% block title %}Nexora{% endblock %}</title>
+<meta name="description" content="{% block description %}Nexora: connecting clients with AI freelancers.{% endblock %}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ self.title() }}">
 <meta property="og:description" content="{{ self.description() }}">
@@ -17,7 +17,7 @@
 <body>
 <header class="site-header">
   <div class="header-inner">
-    <a class="logo" href="{{ url_for('home') }}">AI Freelancing<span class="logo-dot">.</span></a>
+    <a class="logo" href="{{ url_for('home') }}">Nexora<span class="logo-dot">.</span></a>
     <nav aria-label="Main navigation">
       <a href="{{ url_for('home') }}">Home</a>
       <a href="{{ url_for('projects') }}">Projects</a>
@@ -48,9 +48,9 @@
   {% endwith %}
   {% block content %}{% endblock %}
 </main>
-<footer><p>AI Freelancing Platform. Amounts in LKR.</p>
+<footer><p>Nexora. Amounts in LKR.</p>
 <p><a href="{{ url_for('home') }}">Home</a> &middot; <a href="{{ url_for('projects') }}">Projects</a> &middot; <a href="{{ url_for('freelancers') }}">Freelancers</a> &middot; <a href="{{ url_for('reports') }}">Reports</a>{% if current_user %} &middot; <a href="{{ url_for('dashboard') }}">Dashboard</a>{% endif %} &middot; <a href="{{ url_for('assign') }}">Assign</a> &middot; <a href="{{ url_for('payments') }}">Payments</a> &middot; <a href="{{ url_for('reviews') }}">Reviews</a></p>
-<p>Contact: <a href="mailto:hello@ai-freelancing.demo">hello@ai-freelancing.demo</a> (demo address) &middot; <a href="{{ url_for('privacy') }}">Privacy Policy</a> &middot; <a href="{{ url_for('terms') }}">Terms &amp; Conditions</a></p></footer>
+<p>Contact: <a href="mailto:hello@nexora.demo">hello@nexora.demo</a> (demo address) &middot; <a href="{{ url_for('privacy') }}">Privacy Policy</a> &middot; <a href="{{ url_for('terms') }}">Terms &amp; Conditions</a></p></footer>
 <div class="mobile-cta" aria-label="Quick actions"><a class="btn" href="{{ url_for('project_new') }}">+ Post a Project</a><a class="btn secondary" href="{{ url_for('login') }}">Login</a></div>
 <div class="cookie-banner" id="cookie-banner" role="dialog" aria-label="Cookie notice"><p>This demo site uses only a session cookie, to keep you logged in. No tracking cookies.</p><button type="button" id="cookie-ok">OK, got it</button></div>
 <script>

@@ -29,7 +29,7 @@ which is created and seeded automatically on first start.
    `gunicorn app:app --bind 0.0.0.0:$PORT`. Leave the plan on **Free**.
 3. Click **Create Web Service** and wait a few minutes for the first
    deploy. Your link looks like
-   `https://ai-freelancing-platform.onrender.com`. Share that link.
+   `https://nexora.onrender.com`. Share that link.
 4. Log in on the live site with the demo accounts:
    Client `demo.client@example.com`, Freelancer
    `demo.freelancer@example.com`, Admin `demo.admin@example.com`,
@@ -208,7 +208,7 @@ and Reports.
 ## Folder structure
 
 ```
-ai-freelancing-platform/
+nexora/
 ├── app.py                  # Flask web app - all routes, in plain Python
 ├── config.py               # SQL Server + SQLite settings (change SERVER here)
 ├── seed_data.py            # Same sample data as the SQL script, for SQLite
@@ -317,7 +317,7 @@ From Shiran's "production-ready" and "looks vibecoded" videos. Applied to this v
 - **Thank-you page**, `/thank-you`, linked from the success flash after posting a project or submitting a proposal. The existing redirects are unchanged.
 - **Privacy Policy and Terms**, `/privacy` and `/terms`, plainly written for a demo site (no fake company, no fake legal claims), linked in the footer.
 - **Cookie banner**, small dismissible banner, remembered in `localStorage`. Text: this demo uses only a session cookie for login, no tracking cookies.
-- **Contact info**, footer now says "AI Freelancing Platform. Amounts in LKR." with the demo address `hello@ai-freelancing.demo`. No real phone number or address.
+- **Contact info**, footer now says "Nexora. Amounts in LKR." with the demo address `hello@nexora.demo`. No real phone number or address.
 - **Compressed images**, `hero.jpg` was already 1200px wide; re-encoded at JPEG quality 80, from 436K to about 104K. `hero.mp4` is kept as it is (4.9 MB, already compressed).
 - **Colour contrast**, white-on-dark headings were fixed earlier; this time the lighter service tiles were darkened so white text passes 4.5:1 (Analytics `#A83F12`, Text `#2F5D85`, Voice `#7E3460`). Blue-on-white text (`#1F54D6` / `#1E4FD8`) is about 6:1.
 - **Broken links**, every `url_for` in the templates was checked against the routes in `app.py`; no dead links found.

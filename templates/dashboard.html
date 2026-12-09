@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Dashboard | AI Freelancing Platform{% endblock %}
-{% block description %}Your workspace on the AI Freelancing Platform: your projects or proposals, assignments, payments and rating.{% endblock %}
+{% block title %}Dashboard | Nexora{% endblock %}
+{% block description %}Your workspace on the Nexora: your projects or proposals, assignments, payments and rating.{% endblock %}
 {% block content %}
 <h2>Welcome back, {{ first_name }}.</h2>
 {% if role == "Admin" %}<p class="meta">Signed in as Admin. This is the platform overview: all projects and payments.</p>{% else %}<p class="meta">Signed in as {{ role }}. This is your workspace, your work only.</p>{% endif %}
