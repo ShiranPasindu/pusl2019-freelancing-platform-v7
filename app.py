@@ -62,6 +62,8 @@ def _lkr(value):
 app.jinja_env.filters["lkr"] = _lkr
 
 def _display_name_for(user):
+    if user.get("Role") == "Admin":
+        return "Admin"
     if user.get("ClientID"):
         row = fetch_one(
             "SELECT ContactName AS name FROM Client WHERE ClientID = ?",
@@ -223,8 +225,32 @@ def dashboard():
     my_payments = []
     payments_total = 0
     avg_rating = None
+    platform_stats = None
+    recent_projects = []
+    recent_payments = []
     try:
-        if role == "Client" and client_id:
+        if role == "Admin":
+            row = fetch_one("SELECT COUNT(*) AS c FROM Project")
+            total_projects = row["c"] if row else 0
+            row = fetch_one("SELECT COUNT(*) AS c FROM Proposal")
+            total_proposals = row["c"] if row else 0
+            row = fetch_one(
+                "SELECT COALESCE(SUM(Amount), 0) AS c FROM Payment "
+                "WHERE PaymentStatus = 'Paid'")
+            total_paid = row["c"] if row else 0
+            row = fetch_one("SELECT COUNT(*) AS c FROM AppUser")
+            total_users = row["c"] if row else 0
+            platform_stats = {
+                "projects": total_projects, "proposals": total_proposals,
+                "paid_total": total_paid, "users": total_users}
+            recent_projects = fetch_all(
+                "SELECT p.ProjectID, p.Title, p.Category, p.Status, p.Budget, p.Deadline "
+                "FROM Project p ORDER BY p.ProjectID DESC LIMIT 5")
+            recent_payments = fetch_all(
+                "SELECT pay.*, p.Title FROM Payment pay "
+                "JOIN Project p ON pay.ProjectID = p.ProjectID "
+                "ORDER BY pay.PaymentID DESC LIMIT 5")
+        elif role == "Client" and client_id:
             my_projects = fetch_all(
                 "SELECT p.ProjectID, p.Title, p.Category, p.Status, p.Budget, p.Deadline "
                 "FROM Project p WHERE p.ClientID = ? ORDER BY p.ProjectID DESC LIMIT 5",
@@ -277,7 +303,9 @@ def dashboard():
         "dashboard.html", first_name=first_name, role=role,
         my_projects=my_projects, my_proposals=my_proposals,
         my_assignments=my_assignments, my_payments=my_payments,
-        payments_total=payments_total, avg_rating=avg_rating)
+        payments_total=payments_total, avg_rating=avg_rating,
+        platform_stats=platform_stats, recent_projects=recent_projects,
+        recent_payments=recent_payments)
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
@@ -607,37 +635,86 @@ def reviews():
 
 @app.route("/reports")
 def reports():
+    tab = request.args.get("tab", "overview")
+    if tab not in ("overview", "money"):
+        tab = "overview"
+    user = _current_user()
+    role = user["role"] if user else None
 
+    # Overview tab: public, safe aggregates only. No money here.
     by_status = fetch_all(
         "SELECT Status, COUNT(*) AS Total FROM Project GROUP BY Status")
     by_category = fetch_all(
         "SELECT Category, COUNT(*) AS Total FROM Project GROUP BY Category")
-    revenue_by_category = fetch_all(
-        "SELECT p.Category, COALESCE(SUM(pay.Amount), 0) AS TotalRevenue "
-        "FROM Project p LEFT JOIN Payment pay "
-        "ON p.ProjectID = pay.ProjectID AND pay.PaymentStatus = 'Paid' "
-        "GROUP BY p.Category")
     top_freelancers = fetch_all(
         "SELECT f.FreelancerID, f.FullName, f.Rating, "
-        "COUNT(a.AssignmentID) AS TotalProjects, "
-        "COALESCE(SUM(pay.Amount), 0) AS TotalEarnings "
+        "COUNT(a.AssignmentID) AS TotalProjects "
         "FROM Freelancer f "
         "LEFT JOIN Assignment a ON f.FreelancerID = a.FreelancerID "
-        "LEFT JOIN Payment pay ON a.AssignmentID = pay.AssignmentID "
-        "AND pay.PaymentStatus = 'Paid' "
         "GROUP BY f.FreelancerID, f.FullName, f.Rating "
-        "ORDER BY f.Rating DESC, TotalEarnings DESC")[:5]
-    payment_summary = fetch_all(
-        "SELECT p.ProjectID, p.Title, p.Budget, "
-        "COALESCE(SUM(pay.Amount), 0) AS TotalPaid, "
-        "COUNT(pay.PaymentID) AS PaymentCount "
-        "FROM Project p LEFT JOIN Payment pay "
-        "ON p.ProjectID = pay.ProjectID AND pay.PaymentStatus = 'Paid' "
-        "GROUP BY p.ProjectID, p.Title, p.Budget ORDER BY p.ProjectID")
+        "ORDER BY f.Rating DESC, TotalProjects DESC")[:5]
+
+    # Money tab: strictly role-scoped, following least privilege.
+    # Admin sees everything, clients see only what they paid,
+    # freelancers see only what they earned, logged-out users see
+    # a login prompt instead of any money.
+    revenue_by_category = []
+    payment_summary = []
+    my_payment_summary = []
+    my_total_paid = 0
+    my_earnings = []
+    my_total_earned = 0
+    if role == "Admin":
+        revenue_by_category = fetch_all(
+            "SELECT p.Category, COALESCE(SUM(pay.Amount), 0) AS TotalRevenue "
+            "FROM Project p LEFT JOIN Payment pay "
+            "ON p.ProjectID = pay.ProjectID AND pay.PaymentStatus = 'Paid' "
+            "GROUP BY p.Category")
+        payment_summary = fetch_all(
+            "SELECT p.ProjectID, p.Title, p.Budget, "
+            "COALESCE(SUM(pay.Amount), 0) AS TotalPaid, "
+            "COUNT(pay.PaymentID) AS PaymentCount "
+            "FROM Project p LEFT JOIN Payment pay "
+            "ON p.ProjectID = pay.ProjectID AND pay.PaymentStatus = 'Paid' "
+            "GROUP BY p.ProjectID, p.Title, p.Budget ORDER BY p.ProjectID")
+    elif role == "Client" and user.get("client_id"):
+        my_payment_summary = fetch_all(
+            "SELECT p.ProjectID, p.Title, p.Budget, "
+            "COALESCE(SUM(pay.Amount), 0) AS TotalPaid, "
+            "COUNT(pay.PaymentID) AS PaymentCount "
+            "FROM Project p LEFT JOIN Payment pay "
+            "ON p.ProjectID = pay.ProjectID AND pay.PaymentStatus = 'Paid' "
+            "WHERE p.ClientID = ? "
+            "GROUP BY p.ProjectID, p.Title, p.Budget ORDER BY p.ProjectID",
+            (user["client_id"],))
+        row = fetch_one(
+            "SELECT COALESCE(SUM(Amount), 0) AS c FROM Payment "
+            "WHERE ClientID = ? AND PaymentStatus = 'Paid'",
+            (user["client_id"],))
+        my_total_paid = row["c"] if row else 0
+    elif role == "Freelancer" and user.get("freelancer_id"):
+        my_earnings = fetch_all(
+            "SELECT p.Title, a.AssignmentID, "
+            "COALESCE(SUM(pay.Amount), 0) AS Earned, "
+            "COUNT(pay.PaymentID) AS PaymentCount "
+            "FROM Assignment a JOIN Project p ON a.ProjectID = p.ProjectID "
+            "LEFT JOIN Payment pay "
+            "ON pay.AssignmentID = a.AssignmentID AND pay.PaymentStatus = 'Paid' "
+            "WHERE a.FreelancerID = ? "
+            "GROUP BY a.AssignmentID, p.Title ORDER BY a.AssignmentID",
+            (user["freelancer_id"],))
+        row = fetch_one(
+            "SELECT COALESCE(SUM(Amount), 0) AS c FROM Payment "
+            "WHERE FreelancerID = ? AND PaymentStatus = 'Paid'",
+            (user["freelancer_id"],))
+        my_total_earned = row["c"] if row else 0
     return render_template(
-        "reports.html", by_status=by_status, by_category=by_category,
+        "reports.html", tab=tab, role=role, by_status=by_status,
+        by_category=by_category, top_freelancers=top_freelancers,
         revenue_by_category=revenue_by_category,
-        top_freelancers=top_freelancers, payment_summary=payment_summary)
+        payment_summary=payment_summary,
+        my_payment_summary=my_payment_summary, my_total_paid=my_total_paid,
+        my_earnings=my_earnings, my_total_earned=my_total_earned)
 
 @app.errorhandler(404)
 def page_not_found(error):

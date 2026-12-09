@@ -3,8 +3,32 @@
 {% block description %}Your workspace on the AI Freelancing Platform: your projects or proposals, assignments, payments and rating.{% endblock %}
 {% block content %}
 <h2>Welcome back, {{ first_name }}.</h2>
-<p class="meta">Signed in as {{ role }}. This is your workspace, your work only.</p>
+{% if role == "Admin" %}<p class="meta">Signed in as Admin. This is the platform overview: all projects and payments.</p>{% else %}<p class="meta">Signed in as {{ role }}. This is your workspace, your work only.</p>{% endif %}
 
+{% if role == "Admin" %}
+<div class="cards">
+  <div class="card"><strong>{{ platform_stats.projects }}</strong><span>Total projects</span></div>
+  <div class="card"><strong>{{ platform_stats.proposals }}</strong><span>Total proposals</span></div>
+  <div class="card"><strong class="accent">{{ platform_stats.paid_total|lkr }}</strong><span>Total paid</span></div>
+  <div class="card"><strong>{{ platform_stats.users }}</strong><span>Registered users</span></div>
+</div>
+<p><a class="btn secondary" href="{{ url_for('reports') }}">Reports</a></p>
+<h3>Recent projects</h3>
+{% if recent_projects %}
+<table>
+  <tr><th>Project</th><th>Category</th><th>Budget</th><th>Status</th><th>Deadline</th></tr>
+  {% for p in recent_projects %}<tr><td><a href="{{ url_for('project_detail', project_id=p.ProjectID) }}">{{ p.Title }}</a></td><td>{{ p.Category }}</td><td>{{ p.Budget|lkr }}</td><td><span class="status {{ p.Status|replace(' ', '-') }}">{{ p.Status }}</span></td><td>{{ p.Deadline }}</td></tr>{% endfor %}
+</table>
+{% else %}<p class="empty">Nothing here yet.</p>{% endif %}
+<h3>Recent payments</h3>
+{% if recent_payments %}
+<table>
+  <tr><th>Project</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th></tr>
+  {% for pay in recent_payments %}<tr><td>{{ pay.Title }}</td><td>{{ pay.Amount|lkr }}</td><td>{{ pay.PaymentMethod }}</td><td>{{ pay.PaymentDate }}</td><td><span class="status {{ pay.PaymentStatus|replace(' ', '-') }}">{{ pay.PaymentStatus }}</span></td></tr>{% endfor %}
+</table>
+{% else %}<p class="empty">Nothing here yet.</p>{% endif %}
+{% endif %}
+{% if role != "Admin" %}
 <div class="cards">
   <div class="card">
     <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span>
@@ -65,4 +89,5 @@
   {% for pay in my_payments %}<tr><td>{{ pay.Title }}</td><td>{{ pay.Amount|lkr }}</td><td>{{ pay.PaymentMethod }}</td><td>{{ pay.PaymentDate }}</td><td><span class="status {{ pay.PaymentStatus|replace(' ', '-') }}">{{ pay.PaymentStatus }}</span></td></tr>{% endfor %}
 </table>
 {% else %}<p class="empty">Nothing here yet.</p>{% endif %}
+{% endif %}
 {% endblock %}

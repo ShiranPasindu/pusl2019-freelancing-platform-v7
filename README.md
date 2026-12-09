@@ -12,6 +12,82 @@ A simple platform that connects **clients** who need AI work with
 
 Amounts are in LKR (Sri Lankan Rupees).
 
+## Host it (share it with the team)
+
+The app is ready to deploy on Render's free plan. It needs no SQL Server
+online: without one it falls back to the built-in SQLite demo database,
+which is created and seeded automatically on first start.
+
+1. Push this folder to a **public** GitHub repository. The brief needs a
+   public repo link in the report anyway, so this does two jobs at once.
+   Do not commit `freelancing.db`, `venv/`, or `__pycache__/` (they are
+   already in `.gitignore` if present; otherwise delete them first).
+2. Go to [Render](https://render.com), sign up or log in, then
+   **New +** -> **Web Service** -> connect the GitHub repository.
+   Render reads `render.yaml` in this folder and fills in everything:
+   Python, `pip install -r requirements.txt`, and
+   `gunicorn app:app --bind 0.0.0.0:$PORT`. Leave the plan on **Free**.
+3. Click **Create Web Service** and wait a few minutes for the first
+   deploy. Your link looks like
+   `https://ai-freelancing-platform.onrender.com`. Share that link.
+4. Log in on the live site with the demo accounts:
+   Client `demo.client@example.com`, Freelancer
+   `demo.freelancer@example.com`, Admin `demo.admin@example.com`,
+   all with password `demo1234`.
+
+Two things to know about the free plan: the site sleeps after about 15
+minutes with no visitors, so the first visit after a while takes around
+a minute to wake up; and the demo database lives on the server's
+temporary disk, so anything the team adds (a new project, a proposal)
+disappears if Render restarts or redeploys the service. That is fine
+for sharing and demoing. For the marked submission, the real database
+is still the SQL Server script in `database/`.
+
+## Other free hosts
+
+Free plans change often, so check the current limits on the host's own
+pricing page before you commit. For this Flask app, the realistic
+alternatives are:
+
+- **PythonAnywhere (free Beginner account)** — made for Flask, and the
+  best alternative here. One web app at
+  `https://<your-username>.pythonanywhere.com`, and unlike Render it
+  does not sleep. Setup is manual: upload this folder (or clone your
+  repo), create a virtualenv, `pip install -r requirements.txt`, then
+  point the web app's WSGI file at `wsgi.py` in this folder (the file
+  itself explains the steps) and reload. Limits: small disk and CPU
+  allowance, and one web app only.
+- **Replit** — import the GitHub repo and it runs with almost no setup,
+  and the link is easy to share. But like Render it sleeps when nobody
+  visits, and the free tier is limited.
+- **Railway** — very good platform, and the easiest deploy of the lot
+  after Render: connect the GitHub repo and it auto-detects the Python
+  app (this folder has a `railway.json` that pins the start command to
+  `gunicorn app:app --bind 0.0.0.0:$PORT`). It does **not** sleep, and
+  the link is a clean `*.up.railway.app` address. The catch: Railway
+  has no proper free plan any more. New accounts get a one-off $5
+  trial credit, and when that runs out the service stops until you pay
+  (the Hobby plan is $5 a month). For a one-week coursework demo the
+  $5 credit is plenty, but it is not a permanent free host the way
+  Render and PythonAnywhere are.
+- **Fly.io** — a real free usage allowance that can run this app in a
+  small container without sleeping, but it needs a Dockerfile and the
+  `flyctl` command-line tool, so it is more setup than the two above.
+- **Cloud Run (Google)** — generous free tier and no sleeping problem,
+  but also needs a Docker container and a Google Cloud account, so it
+  is the most technical option here.
+- **Sharing from your own laptop (ngrok / Cloudflare Tunnel)** — not
+  hosting at all, but the fastest way to show the group tonight: run
+  the app on your laptop and share a temporary public link. It dies
+  when your laptop sleeps or closes.
+
+Not suitable: GitHub Pages and Netlify (static sites only, they cannot
+run a Flask app), and Heroku (no free plan any more).
+
+To run it on your own computer instead, see "Run it locally" below.
+
+To run it on your own computer instead, see "Run it locally" below.
+
 ## Design
 
 **Version 7 (9 Dec 2026): tighter, fuller, with a workspace.** One compact

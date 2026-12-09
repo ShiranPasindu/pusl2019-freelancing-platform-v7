@@ -507,3 +507,9 @@ html[data-theme="dark"] .v7-stats-band { background: #23272F; border: 1px solid 
 html[data-theme="dark"] .v7-stat { border-left-color: rgba(255, 255, 255, 0.10); }
 html[data-theme="dark"] .v7-stat strong { color: #F4F6F8; }
 html[data-theme="dark"] .demo-card { background: #2A2F38; }
+
+/* Report sub-menus (tabs): Overview is public, Payments & earnings is role-scoped. */
+.report-tabs { display: flex; gap: 4px; margin: 18px 0 26px; border-bottom: 1px solid var(--border); }
+.report-tabs a { padding: 10px 16px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.report-tabs a:hover { color: var(--ink); text-decoration: none; }
+.report-tabs a.active { color: var(--ink); border-bottom-color: var(--blue); font-weight: 700; }

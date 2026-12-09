@@ -124,7 +124,7 @@ CREATE TABLE IF NOT EXISTS AppUser (
     UserID INTEGER PRIMARY KEY AUTOINCREMENT,
     Email TEXT NOT NULL UNIQUE,
     PasswordHash TEXT NOT NULL,
-    Role TEXT NOT NULL CHECK (Role IN ('Client', 'Freelancer')),
+    Role TEXT NOT NULL CHECK (Role IN ('Client', 'Freelancer', 'Admin')),
     ClientID INTEGER,
     FreelancerID INTEGER,
     CreatedAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -305,6 +305,7 @@ REVIEWS = [
 DEMO_USERS = [
     ("demo.client@example.com", "scrypt:32768:8:1$HxF7LDlFE9hooF64$635ae6cc37e7fd1a5178c958187b15f7d6965d528e1d57650a2590fb000f8571bda2667de4e8234c8b9b63342e030b068badd287e3d09dfeb3f890a94d464c53", "Client", 1, None),
     ("demo.freelancer@example.com", "scrypt:32768:8:1$bjaHegLaPs6jyojf$6835e27b72db6d8e94b6cac810b60aa66ece0a192268d97f72bea35832e43d906890f30194f8d69da1ec7cbaed7f331c043b6ef6f4f612f1e454834d7155ca3e", "Freelancer", None, 1),
+    ("demo.admin@example.com", "scrypt:32768:8:1$HxF7LDlFE9hooF64$635ae6cc37e7fd1a5178c958187b15f7d6965d528e1d57650a2590fb000f8571bda2667de4e8234c8b9b63342e030b068badd287e3d09dfeb3f890a94d464c53", "Admin", None, None),
 ]
 
 def _ensure_demo_users(conn):

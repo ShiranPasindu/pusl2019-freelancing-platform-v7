@@ -176,7 +176,7 @@ CREATE TABLE AppUser (
     UserID       INT IDENTITY(1,1) PRIMARY KEY,
     Email        NVARCHAR(150) NOT NULL UNIQUE,
     PasswordHash NVARCHAR(255) NOT NULL,
-    Role         NVARCHAR(20) NOT NULL CHECK (Role IN ('Client', 'Freelancer')),
+    Role         NVARCHAR(20) NOT NULL CHECK (Role IN ('Client', 'Freelancer', 'Admin')),
     ClientID     INT NULL,
     FreelancerID INT NULL,
     CreatedAt    DATETIME NOT NULL DEFAULT GETDATE(),
@@ -185,6 +185,7 @@ CREATE TABLE AppUser (
     CHECK (
         (Role = 'Client' AND ClientID IS NOT NULL AND FreelancerID IS NULL)
         OR (Role = 'Freelancer' AND FreelancerID IS NOT NULL AND ClientID IS NULL)
+        OR (Role = 'Admin' AND ClientID IS NULL AND FreelancerID IS NULL)
     )
 );
 GO
@@ -225,7 +226,8 @@ INSERT INTO AppUser (Email, PasswordHash, Role, ClientID, FreelancerID) VALUES
 ('sanduni.w@gmail.com', 'scrypt:32768:8:1$ZEiQ6SOuHXTxfPYW$80363f5f25d957db0e81b79ff26b2242a08e92755286a9cec73326f29bd1a31d958b33d62f61903f7051d9ed3bf63c2f5029ddd07aa47f5fcba682f4f7ba0630', 'Freelancer', NULL, 2),
 ('hiruna.b@gmail.com', 'scrypt:32768:8:1$XmUC5RxxHwwT62fI$8a392c74d0378de0998a5981aabc2f7e55ea4c7516e1e6b34308041f1e09eb4045f9606c32c4b4591ba7d344f23413075a9b9d557b7f55b74a100b2ef6e3a9d7', 'Freelancer', NULL, 3),
 ('anushka.f@gmail.com', 'scrypt:32768:8:1$xdduoUB4AHTS9Zal$0fbedd1967f23b8a25b7f63abe7a6ca6ce5629a24956ea24d7176acf2e519ce54629bb90dc08c0bf6725b920232671d53f6215eaeb4c998880d5670b2a646059', 'Freelancer', NULL, 4),
-('pasindu.h@gmail.com', 'scrypt:32768:8:1$Ketqy9l6qANFZSp4$eb3779f0a1dda17b642e3ece9d15eff85b5fa1259b8eacdb0f80cea10295fba42a3582b681984860f8530084522a6c7145a7081a53058161d7253714695b24a4', 'Freelancer', NULL, 5);
+('pasindu.h@gmail.com', 'scrypt:32768:8:1$Ketqy9l6qANFZSp4$eb3779f0a1dda17b642e3ece9d15eff85b5fa1259b8eacdb0f80cea10295fba42a3582b681984860f8530084522a6c7145a7081a53058161d7253714695b24a4', 'Freelancer', NULL, 5),
+('demo.admin@example.com', 'scrypt:32768:8:1$HxF7LDlFE9hooF64$635ae6cc37e7fd1a5178c958187b15f7d6965d528e1d57650a2590fb000f8571bda2667de4e8234c8b9b63342e030b068badd287e3d09dfeb3f890a94d464c53', 'Admin', NULL, NULL);
 GO
 
 INSERT INTO AISkill (SkillName, Category, Description) VALUES

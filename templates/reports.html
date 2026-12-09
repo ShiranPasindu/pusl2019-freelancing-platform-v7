@@ -1,9 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Reports | AI Freelancing Platform{% endblock %}
-{% block description %}Reports for the AI Freelancing Platform: projects by status and category, revenue by category, top freelancers and payment summaries.{% endblock %}
+{% block description %}Reports for the AI Freelancing Platform: project statistics, top freelancers, and role-based payment reports.{% endblock %}
 {% block content %}
 <h2>Reports</h2>
 
+<nav class="report-tabs" aria-label="Report sections">
+  <a href="{{ url_for('reports', tab='overview') }}" class="{% if tab == 'overview' %}active{% endif %}">Overview</a>
+  <a href="{{ url_for('reports', tab='money') }}" class="{% if tab == 'money' %}active{% endif %}">Payments &amp; earnings</a>
+</nav>
+
+{% if tab == 'overview' %}
 <h3>Projects by status</h3>
 <table><tr><th>Status</th><th>Total</th></tr>
 {% for r in by_status %}<tr><td><span class="status {{ r.Status|replace(' ', '-') }}">{{ r.Status }}</span></td><td>{{ r.Total }}</td></tr>{% endfor %}</table>
@@ -12,15 +18,36 @@
 <table><tr><th>Category</th><th>Total</th></tr>
 {% for r in by_category %}<tr><td>{{ r.Category }}</td><td>{{ r.Total }}</td></tr>{% endfor %}</table>
 
+<h3>Top freelancers by rating</h3>
+<table><tr><th>Freelancer</th><th>Rating</th><th>Projects</th></tr>
+{% for f in top_freelancers %}<tr><td>{{ f.FullName }}</td><td>{{ f.Rating }} / 5</td><td>{{ f.TotalProjects }}</td></tr>{% endfor %}</table>
+{% else %}
+{% if role == 'Admin' %}
 <h3>Revenue by category (Paid payments only)</h3>
 <table><tr><th>Category</th><th>Total revenue (Rs.)</th></tr>
 {% for r in revenue_by_category %}<tr><td>{{ r.Category }}</td><td>{{ r.TotalRevenue|lkr }}</td></tr>{% endfor %}</table>
 
-<h3>Top freelancers by rating</h3>
-<table><tr><th>Freelancer</th><th>Rating</th><th>Projects</th><th>Total earnings (Rs.)</th></tr>
-{% for f in top_freelancers %}<tr><td>{{ f.FullName }}</td><td>{{ f.Rating }} / 5</td><td>{{ f.TotalProjects }}</td><td>{{ f.TotalEarnings|lkr }}</td></tr>{% endfor %}</table>
-
 <h3>Project payment summary</h3>
 <table><tr><th>Project</th><th>Budget (Rs.)</th><th>Paid (Rs.)</th><th>Payments</th><th>Outstanding (Rs.)</th></tr>
 {% for p in payment_summary %}<tr><td>{{ p.Title }}</td><td>{{ p.Budget|lkr }}</td><td>{{ p.TotalPaid|lkr }}</td><td>{{ p.PaymentCount }}</td><td>{{ (p.Budget - p.TotalPaid)|lkr }}</td></tr>{% endfor %}</table>
+{% elif role == 'Client' %}
+<h3>My payments</h3>
+<p class="meta">What you have paid across your projects. Total paid: <strong>{{ my_total_paid|lkr }}</strong>.</p>
+{% if my_payment_summary %}
+<table><tr><th>Project</th><th>Budget (Rs.)</th><th>Paid (Rs.)</th><th>Payments</th><th>Outstanding (Rs.)</th></tr>
+{% for p in my_payment_summary %}<tr><td>{{ p.Title }}</td><td>{{ p.Budget|lkr }}</td><td>{{ p.TotalPaid|lkr }}</td><td>{{ p.PaymentCount }}</td><td>{{ (p.Budget - p.TotalPaid)|lkr }}</td></tr>{% endfor %}</table>
+{% else %}<p class="empty">You have no projects yet.</p>{% endif %}
+{% elif role == 'Freelancer' %}
+<h3>My earnings</h3>
+<p class="meta">What you have earned from your assignments. Total earned: <strong>{{ my_total_earned|lkr }}</strong>.</p>
+{% if my_earnings %}
+<table><tr><th>Project</th><th>Payments</th><th>Earned (Rs.)</th></tr>
+{% for e in my_earnings %}<tr><td>{{ e.Title }}</td><td>{{ e.PaymentCount }}</td><td>{{ e.Earned|lkr }}</td></tr>{% endfor %}</table>
+{% else %}<p class="empty">You have no assignments yet.</p>{% endif %}
+{% else %}
+<h3>Payments &amp; earnings</h3>
+<p>Money is private here. Clients see what they paid, freelancers see what they earned, and admins see everything. Log in to see your own figures.</p>
+<p><a class="btn" href="{{ url_for('login') }}">Log in</a></p>
+{% endif %}
+{% endif %}
 {% endblock %}
